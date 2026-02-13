@@ -10,7 +10,7 @@ body{
   font-family: Arial, sans-serif;
   text-align:center;
   overflow-x:hidden;
-  background:#ffd6e8; /* light pink */
+  background:#ffd6e8;
   color:white;
   position: relative;
 }
@@ -22,7 +22,7 @@ body{
   font-size:20px;
   animation:float 6s linear infinite, rotateHeart 6s linear infinite, sparkle 1.5s infinite alternate;
   text-shadow: 0 0 5px #ffb6c1, 0 0 10px #ff69b4;
-  z-index:3; /* in front of fireworks */
+  z-index:3;
 }
 @keyframes float{
   0%{transform:translateY(0) scale(1);}
@@ -48,6 +48,8 @@ button{
   border:none;
   border-radius:25px;
   cursor:pointer;
+  position: relative; /* for mobile z-index fix */
+  z-index:5; /* above fireworks canvas */
 }
 button:hover{background:#ffe6ec;}
 .section{display:none; padding:20px;}
@@ -161,7 +163,8 @@ canvas{
     This is how I will light up the sky on our wedding 💍✨
   </div>
   <br>
-  <button onclick="nextPage(4)">Forgive Me 😔</button>
+  <!-- Mobile-friendly Forgive Me Button -->
+  <button onclick="stopFireworks(); nextPage(4)">Forgive Me 😔</button>
 </div>
 
 <!-- PAGE 4: Forgiveness Page -->
@@ -209,21 +212,23 @@ setInterval(updateTimer,1000);
 updateTimer();
 
 // =======================
-// Page Navigation
+// Page Navigation (mobile-friendly with slight delay)
 // =======================
 function nextPage(num){
-  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
-  document.getElementById('page'+num).classList.add('active');
+    setTimeout(()=>{
+        document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+        document.getElementById('page'+num).classList.add('active');
+    },50);
 }
 
 // =======================
 // Start Music & First Page
 // =======================
 function startLove(){
-  document.getElementById('startScreen').style.display='none';
-  document.getElementById('page1').classList.add('active');
-  const music = document.getElementById('bgMusic');
-  if(music.paused) music.play();
+    document.getElementById('startScreen').style.display='none';
+    document.getElementById('page1').classList.add('active');
+    const music = document.getElementById('bgMusic');
+    music.play().catch(()=>alert("Tap anywhere to start the music ❤️"));
 }
 
 // =======================
@@ -234,6 +239,7 @@ const ctx=canvas.getContext("2d");
 canvas.width=window.innerWidth;
 canvas.height=window.innerHeight;
 let particles=[];
+let fireworkIntervals = [];
 
 function createFirework(){
   const x=Math.random()*canvas.width;
@@ -267,9 +273,13 @@ function animate(){
 function startFireworks(){
   document.getElementById('hiddenText').style.opacity = 1;
   document.getElementById('finalMessage').style.display = "block";
-  setInterval(createHeart,200);
-  setInterval(createFirework,800);
+  fireworkIntervals.push(setInterval(createHeart,200));
+  fireworkIntervals.push(setInterval(createFirework,800));
   animate();
+}
+
+function stopFireworks(){
+  fireworkIntervals.forEach(clearInterval);
 }
 
 // =======================
